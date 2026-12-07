@@ -100,8 +100,8 @@ tail -1 "$RUN"
 
 ## 5. Watch without waiting
 
-Nothing wakes you except mail. A notification you are waiting for that nobody sends is the
-most common way a run stalls, for you and for the agents you spawned. Each brief tells its agent
+Only a message or a Monitor you armed wakes you. Waiting for a notification that nobody sends is
+the most common way a run stalls, for you and for the agents you spawned. Each brief tells its agent
 to mail you when it finishes, blocks or breaks. Between mails, read the fleet from the repo root
 (the workspace is the repo and all its worktrees):
 
@@ -142,11 +142,14 @@ for r in json.load(sys.stdin)["rows"]:
   its `bench sessions` entry. After you mail it new work, pass the `done.since_ms` you last saw
   as `--after <ms>`, or the turn before answers for the next one. With no mailbox of your own,
   this is how you hear from the fleet; run it in the background, one per agent you wait on.
-- **Never end a turn waiting for a notification.** No CI result, review, merge-queue verdict or
-  agent report arrives by itself, and a turn that ends to wait for one stalls the run until the
-  operator notices. Wait with a bounded command (`bench watch <handle> --timeout <s>`, `timeout
-  1800 gh pr checks <n> --required --watch`, `archon workflow wait <runId> --timeout <s>`), and end
-  a turn only when the run is done or needs the operator.
+- **Wait with messages and Monitor.** An agent's report reaches you as a message that wakes you:
+  mail, or SendMessage between Claude agents. Nothing arrives by itself for CI, a review, a
+  merge-queue verdict or an Archon run: arm Monitor on the condition, failure as well as success,
+  before you end the turn, and re-arm it if it expires. Only when neither applies (codex and pi
+  have no Monitor), wait with a bounded command (`bench watch <handle> --timeout <s>`, `timeout
+  1800 gh pr checks <n> --required --watch --fail-fast`, `archon workflow wait <runId> --timeout
+  <s>`). A turn that ends with nothing armed and no message coming stalls the run until the
+  operator notices.
 
 ## 6. Steer
 

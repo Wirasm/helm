@@ -33,8 +33,10 @@ Report by mail, using the bench-mail skill:
   bench mail send --to <orchestrator handle> --subject "<handle>: <done|blocked|broken>" --body-file <file>
 Send one when you finish (the artifact and its proof), when only the operator or I can decide
 something (the decision and your recommendation), and when something broke that you cannot fix.
-Nothing else reaches me, and nothing reaches you except mail: no notification arrives for CI, a
-review, or another agent. Poll what you wait for with a bounded command, for example
+Nothing else reaches me. Another agent's result reaches you as a message that wakes you: mail, or
+SendMessage between Claude agents. Nothing arrives by itself for CI or a review: arm Monitor on the
+condition, failure as well as success, before you end the turn, and re-arm it if it expires. Only
+when neither applies (codex and pi have no Monitor), poll with a bounded command, for example
   timeout 1800 gh pr checks <n> --required --watch --fail-fast
 (its exit code says green, red or timed out), and never end a turn waiting for a message nobody
 will send.
