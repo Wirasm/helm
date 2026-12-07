@@ -7726,8 +7726,12 @@ fn the_bench_panes_skills_snippets_execute_against_a_real_daemon() {
             assert!(stdout.starts_with("helper "), "{stdout}");
         }
         if i == 4 {
+            // What `echo ready` printed, not the command itself. It may follow the prompt on its
+            // line, when the shell read the command before it drew one.
             assert!(
-                stdout.lines().any(|l| l == "ready"),
+                stdout
+                    .lines()
+                    .any(|l| l.ends_with("ready") && !l.ends_with("echo ready")),
                 "the shell's screen: {stdout}"
             );
         }
