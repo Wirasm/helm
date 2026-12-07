@@ -7726,8 +7726,12 @@ fn the_bench_panes_skills_snippets_execute_against_a_real_daemon() {
             assert!(stdout.starts_with("helper "), "{stdout}");
         }
         if i == 4 {
+            // What `echo ready` printed, not the command itself. It may follow the prompt on its
+            // line, when the shell read the command before it drew one.
             assert!(
-                stdout.lines().any(|l| l == "ready"),
+                stdout
+                    .lines()
+                    .any(|l| l.ends_with("ready") && !l.ends_with("echo ready")),
                 "the shell's screen: {stdout}"
             );
         }
@@ -8012,19 +8016,23 @@ fn a_new_terminal_pane_is_a_login_shell_with_the_panes_environment() {
     assert_eq!(row["pane"], pane.as_str(), "{row}");
     assert_eq!(row["cwd"], ws.as_str(), "{row}");
 
+    // The rest of the answer's line, once all of it is here. It need not start the line: a shell
+    // that reads what was typed before it drew its prompt answers on the prompt's line.
+    let start = format!("E{pane}|");
+    let answer = |seen: &str| {
+        let (_, rest) = seen.split_once(&start)?;
+        rest.split_once("\r\n")
+            .map(|(values, _)| values.to_string())
+    };
     let out = type_into(
         &daemon.socket,
         &sid,
         "printf 'E%s|%s|%s|%s|%s|%s\\n' \"$HELM_PANE\" \"$COLORTERM\" \"$TERM_PROGRAM\" \"${BENCH_SESSION:-none}\" \"${CLAUDECODE:-none}\" \"${PI_CODING_AGENT:-none}\"\n",
-        |seen| seen.contains(&format!("E{pane}|")),
+        |seen| answer(seen).is_some(),
     );
-    let line = out
-        .lines()
-        .find(|l| l.starts_with(&format!("E{pane}|")))
-        .unwrap_or_else(|| panic!("no answer: {out:?}"));
     assert_eq!(
-        line.trim(),
-        format!("E{pane}|truecolor|ghostty|none|none|none"),
+        answer(&out).unwrap_or_else(|| panic!("no answer: {out:?}")),
+        "truecolor|ghostty|none|none|none",
         "the pane's identity, truecolor, and nobody else's session"
     );
 }
