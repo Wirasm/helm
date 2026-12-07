@@ -90,11 +90,12 @@ cp "$here/board.js" "$here/board-core.js" "$dir/" || die 8 "could not copy the b
 
 # --- the artifact ------------------------------------------------------------------------------
 # The title lands in markup, so it is escaped as markup first. `&` before the angle brackets, or
-# `&lt;` would come back out as `&amp;lt;`.
+# `&lt;` would come back out as `&amp;lt;`. The replacements are quoted because bash 5.2 and later
+# read a bare `&` there as the matched text, which turned `<` into `<lt;`.
 escaped=$title
-escaped=${escaped//&/&amp;}
-escaped=${escaped//</&lt;}
-escaped=${escaped//>/&gt;}
+escaped=${escaped//&/"&amp;"}
+escaped=${escaped//</"&lt;"}
+escaped=${escaped//>/"&gt;"}
 
 # Substituted by scanning, not by `gsub` and not by `sed` — **both treat `&` in the replacement
 # as "the text that matched"**, so `--title 'A/B & C'` came out as `A/B __TITLE__ C`. That was a
