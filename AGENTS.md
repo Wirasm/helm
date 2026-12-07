@@ -66,14 +66,15 @@ pair in the log, or a control run on `origin/development` showing the same failu
 `docs/testing.md` has the predicate, the control run, ghostty crash reports, the sleep-inside-a-
 deadline flake and how to run each gate alone.
 
-A `.build` from before the official-Ghostty move fails with `missing required module
-'libghostty'`: `rm -rf .build` once. Bumping Ghostty is `scripts/bump-ghostty.sh`
-(`docs/VENDORED.md`).
+Bumping Ghostty is `scripts/bump-ghostty.sh` (`docs/VENDORED.md`).
 
 ## Safety
 
 Several agents share this machine and the operator's live helm. These rules are not optional.
 
+- **Never switch branches, edit or commit in the main checkout**: the operator and other agents
+  share it. Work in `git worktree add .worktrees/<name> -b <branch> origin/development`, docs
+  included. Read another worktree with `git -C <path>`, never by `cd`-ing into it.
 - **Never restart a running helm without warning the operator.** A live window may be hosting his
   session. **Never restart benchd unless he has said nothing is in flight**: it ends every session
   (`just resume-all` brings the panes back).
@@ -262,5 +263,3 @@ Conventional commits, written as a human, with no AI attribution.
   (what a canvas can do), `helm-board` (the drawable board), `post-canvas`, `pi-extensions` and
   `helm-orchestrate` (running a fleet of agents on the bench); benchd's are `bench-panes`,
   `bench-mail`, `bench-browser` and `bench-sessions`.
-- `.claude/agents/`: `house-rules-auditor` checks a change against this project's written rules,
-  quoting each one; `seam-analyzer` hunts a missing type at a seam.
